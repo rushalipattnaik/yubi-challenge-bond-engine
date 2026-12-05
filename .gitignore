@@ -1,0 +1,15 @@
+# build output
+out/
+bin/
+*.class
+
+# secrets / local config
+.env
+
+# IDE
+.idea/
+*.iml
+.vscode/*
+!.vscode/settings.json
+.DS_Store
+Thumbs.db
