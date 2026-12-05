@@ -11,7 +11,7 @@ if (Test-Path out) { Remove-Item -Recurse -Force out }
 New-Item -ItemType Directory -Path out | Out-Null
 
 # relative, forward-slash paths: safe even when the project folder contains spaces
-(Get-ChildItem -Recurse -Path src -Filter *.java | Resolve-Path -Relative) -replace '\\', '/' |
+(Get-ChildItem -Recurse -Path src,tests -Filter *.java | Resolve-Path -Relative) -replace '\\', '/' |
     Set-Content -Encoding ascii -Path out/sources.txt
 
 javac --release 17 -encoding UTF-8 -Xlint:all -d out "@out/sources.txt"

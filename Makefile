@@ -8,7 +8,7 @@ run:
 	@./run.sh $(ARGS)
 
 build:
-	@rm -rf out && mkdir -p out && find src -name '*.java' > out/sources.txt && javac --release 17 -encoding UTF-8 -Xlint:all -d out @out/sources.txt
+	@rm -rf out && mkdir -p out && find src tests -name '*.java' > out/sources.txt && javac --release 17 -encoding UTF-8 -Xlint:all -d out @out/sources.txt
 
 test: build
 	@java -cp out com.yubi.bond.testkit.TestRunner

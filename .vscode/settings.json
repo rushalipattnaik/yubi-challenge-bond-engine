@@ -1,5 +1,5 @@
 {
-  "java.project.sourcePaths": ["src/main/java", "src/test/java"],
+  "java.project.sourcePaths": ["src/main/java", "tests"],
   "java.project.outputPath": "bin",
   "java.configuration.updateBuildConfiguration": "automatic"
 }

@@ -114,6 +114,32 @@ public final class Main {
                 rk.modified(), rk.convexity(), rk.dv01ForFace(row.bond().face.doubleValue()), Pricer.checkParity(t, y), rt, sol, t, res, rk);
     }
 
+
+    /** Measured per-bond cost of each scalar stage on the sample portfolio (microseconds). */
+    static double[] stageCosts(List<Row> rows) {
+        final int warm = 40, reps = 120;
+        double sink = 0.0;
+        long build = 0, dec = 0, flt = 0, solve = 0, n = 0;
+        for (int rep = 0; rep < warm + reps; rep++) {
+            for (Row r : rows) {
+                long t0 = System.nanoTime();
+                Bond fresh = r.bond().toBuilder().build();                       // defeats schedule memoisation
+                Pricer.CashflowTable t = Pricer.buildTable(fresh, r.settle());
+                long t1 = System.nanoTime();
+                BigDecimal y = r.ytm() != null ? r.ytm() : new BigDecimal("0.05");
+                Pricer.PriceResult res = Pricer.priceDecimal(t, y);
+                long t2 = System.nanoTime();
+                sink += Pricer.priceFloat(t, y.doubleValue()).clean();
+                long t3 = System.nanoTime();
+                sink += YieldSolver.solve(t, res.clean().doubleValue()).ytm();
+                long t4 = System.nanoTime();
+                if (rep >= warm) { build += t1 - t0; dec += t2 - t1; flt += t3 - t2; solve += t4 - t3; n++; }
+            }
+        }
+        if (sink == 42.0) System.out.print("");
+        return new double[]{build / 1e3 / n, dec / 1e3 / n, flt / 1e3 / n, solve / 1e3 / n};
+    }
+
     // ---------------------------------------------------------------------------- reporting
     private static void hr(String title) {
         if (title.isEmpty()) { System.out.println("-".repeat(118)); return; }
@@ -250,6 +276,14 @@ public final class Main {
             okAll &= bOk;
             System.out.println(f("Parity: batch vs scalar double %.2e | vs BigDecimal %.2e (%s < 1e-10) | deterministic checksum %.6f",
                     b.parity().maxVsFloatScalar(), b.parity().maxVsDecimal(), bOk ? "OK" : "FAIL", b.checksum()));
+
+            // measured scalar stage costs -> 10x scale projection (500,000 bonds)
+            double[] sc = stageCosts(loadBonds(csv));
+            final double n10 = 10.0 * benchBonds;
+            System.out.println(f("%nScalar stage cost per bond (sample portfolio): schedule+table %.1f us | BigDecimal price %.1f us | double price %.2f us | YTM solve %.1f us",
+                    sc[0], sc[1], sc[2], sc[3]));
+            System.out.println(f("10x scale (%,.0f bonds), single thread: batch kernel %.0f ms | schedule+table build %.1f s | BigDecimal audit of every bond %.1f s | YTM solve for every bond %.1f s",
+                    n10, n10 / b.throughputMedianBps() * 1e3, n10 * sc[0] / 1e6, n10 * sc[1] / 1e6, n10 * sc[3] / 1e6));
         }
 
         // summary -----------------------------------------------------------------------
