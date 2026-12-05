@@ -1,6 +1,6 @@
-# Yubi Challenge – Problem 1: High-Precision Bond Pricing Engine (Java)
+# Yubi Challenge – Problem 1: High-Precision Bond Pricing Engine
 
-**Name:** Rushali Pattnaik | **Roll No.:** 23BAI10871 | **GitHub:** https://github.com/rushalipattnaik | **Commit SHA:** [FINAL COMMIT SHA]
+**Name:** Rushali Pattnaik | **Roll No.:** 23BAI10871 | **GitHub:** https://github.com/rushalipattnaik/yubi-challenge-bond-engine.git | **Commit SHA:** d39684d8047af2239bb6ba9fb0319a3b8ccaefa1
 
 ## 1. Problem Definition
 Price fixed-rate bonds exactly and fast: clean/dirty price, accrued interest, yield-to-maturity (YTM), duration, convexity and DV01 across day-count conventions, business-day rolls, stub periods, zero-coupons and negative yields, then batch-price 50,000+ bonds. Constraints: deterministic, offline, one command, under three minutes.
@@ -51,4 +51,4 @@ Tool: Claude (Anthropic) generated the initial code and tests from my specificat
 - **Issue 1 (benchmark noise):** after the in-process tests, throughput halved and p99 hit 4 ms. Diagnosis: leftover `BigDecimal` garbage and incomplete JIT warm-up. Fix: `System.gc()` before timing and 150 warm-up batches; three reruns stayed within 2%.
 - **Issue 2 (missing primitive):** `BigDecimal` has no fractional power. Wrote `BigMath` (atanh/Taylor series), validated against known constants (ln 2, e) to 48 digits and the textbook bond price.
 
-Word count: 748
+Word count: 773
