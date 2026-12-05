@@ -2,7 +2,7 @@
 **Candidate Name:** Rushali Pattnaik  
 **Institution & Roll Identifier:** VIT Bhopal University | 23BAI10871  
 **GitHub Repository Link:** https://github.com/rushalipattnaik/yubi-challenge-bond-engine.git  
-**Target Commit Hash:** [EXACT 7-40 CHARACTER SHA]
+**Target Commit Hash:** 604540e955b75cdd48186639570267f9988fd741
 
 ## 1. Problem Definition
 - Price fixed-rate bonds exactly and fast: clean/dirty price, accrued interest, yield-to-maturity (YTM), duration, convexity, DV01, price elasticity of demand.
